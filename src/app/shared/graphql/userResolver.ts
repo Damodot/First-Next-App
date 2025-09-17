@@ -1,4 +1,5 @@
 import { userModel } from "../database/model/user.model"
+import jsonwebtoken from "jsonwebtoken";
 
 export const userResolvers = {
     Query: {
@@ -39,7 +40,23 @@ export const userResolvers = {
                     throw new Error(error?.message);
                 }
             }
+        },
+        loginUser: async (_: any, { email, password }: { email: string, password: string }) => {
+            try {
+                if (!email || !password) {
+                    throw new Error("All fields are required");
+                }
+                const existingUser = await userModel.findOne({ email, password });
+                if (!existingUser) {
+                    throw new Error("Invalid credentials");
+                }
+                const token = await jsonwebtoken.sign({ email: existingUser.email }, "secretkey")
+                return {user: existingUser, token};
+            } catch (error: unknown) {
+                if (error instanceof Error) {
+                    throw new Error(error?.message);
+                }
+            }
         }
-
     }
 }

@@ -11,7 +11,14 @@ export const userTypeDefs = `
         oneUser(id: ID!): User!
     }
 
+    type authUser {
+    user: User!
+    token: String!
+    }
+
+
     type Mutation {
         createUser(username:String!, email:String!, password: String!): User!
+        loginUser(email: String!, password: String!): authUser!
     }
     `
